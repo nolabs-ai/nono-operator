@@ -34,6 +34,8 @@ For the route `models`, point the client at `MODELS_BASE_URL` and use `MODELS_TO
 
 Use `spec.tools` to name commands and pin their executables to absolute paths in the approved image. The agent calls the command by name through nono's shim. Each tool starts in its own sandbox with optional directory reads under `/work` or `/workspace` and writes under `/work`. Choose narrow executables with a defined interface when granting extra capabilities. Add `credential.tool: <tool-name>` to an HTTPS entry to make its proxy route and placeholder variables available to that tool alone. Invoke that tool with a client that reads the generated base URL and token from its environment. [Tool and audit example](https://github.com/nolabs-ai/nono-operator/blob/main/examples/tools-audit.yaml)
 
+Follow the [tool credential walkthrough](tool-credentials.md) to create the Kubernetes Secret, publish a small tool image, and run the tool with its own proxy route.
+
 ### Persist and export audit evidence
 
 Provision a dedicated PVC in the workload namespace. Set the Helm value `auditClaim` to its name and enable `spec.audit: true` on the policy. Choose storage that supports the concurrency and node placement you need. The operator mounts a distinct directory per Pod attempt and blocks its configured audit claim from being selected as a run workspace.

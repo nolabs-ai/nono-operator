@@ -10,5 +10,6 @@ nav = [
   { Install = "install.md" },
   { "Submit and observe runs" = "runs.md" },
   { "Configure policies" = "policies.md" },
+  { "Tool credentials" = "tool-credentials.md" },
   { "Signed workspace files" = "signed-workspaces.md" },
 ]

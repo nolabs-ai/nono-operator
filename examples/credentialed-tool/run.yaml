@@ -1,0 +1,35 @@
+apiVersion: nono.sh/v1alpha1
+kind: NonoPolicy
+metadata:
+  name: credentialed-tool
+spec:
+  image: "${AGENT_IMAGE}"
+  profile: '{}'
+  tools:
+    - name: list-models
+      executable: /usr/local/bin/list-models
+  https:
+    - host: api.openai.com
+      allow:
+        - method: GET
+          path: /v1/models
+      credential:
+        name: models
+        tool: list-models
+        secretRef:
+          name: openai-api
+          key: api-key
+---
+apiVersion: nono.sh/v1alpha1
+kind: NonoRun
+metadata:
+  name: credentialed-tool
+spec:
+  policyRef: credentialed-tool
+  command:
+    - /bin/sh
+    - -ec
+    - |
+      test -z "${MODELS_TOKEN:-}"
+      test -z "${MODELS_BASE_URL:-}"
+      exec list-models
