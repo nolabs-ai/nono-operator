@@ -49,7 +49,3 @@ kubectl -n nono-runs get nonoruns,nonopolicies
 - Give submitters access to `nonoruns`. Reserve policy writes, status changes, Helm and RBAC changes, direct workload creation, workload mutation and interactive access for trusted administrators. Everyone who can submit runs in a namespace can use every policy there.
 - The namespaced Role allows the controller to read policies and runs, update run status, create and observe Jobs, watch and list pods, and write events. The pod cache selects operator-managed pods. RBAC permits listing all pods in that namespace. No Secret reads, pod log access or direct pod creation are required.
 - Keep the namespace under Restricted Pod Security and use resource quotas. The chart adds a NetworkPolicy isolating agent pods where the CNI enforces it. Review other policies that might allow traffic.
-
-## Upgrading from NonoAgent
-
-Apply the CRDs with `kubectl apply -f charts/nono-operator/crds/` before upgrading the Helm release. If upgrading from `NonoAgent`, finish in-flight agents first and update submitter RBAC and manifests to use `nonoruns` and `kind: NonoRun`. Creating a run for a previous agent starts a fresh execution.

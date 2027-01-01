@@ -21,11 +21,13 @@ The smoke test creates a fresh namespace under Restricted Pod Security and runs 
 
 ## User guides
 
-- [Install the operator](docs/install.md) covers Helm values, permissions, and upgrades.
+- [Install the operator](docs/install.md) covers Helm values and permissions.
 - [Submit and observe runs](docs/runs.md) covers workspace mounts, status, and retention.
-- [Configure policies](docs/policies.md) covers HTTPS, credentials, tools, and audit.
-- [Give one tool an API credential](docs/tool-credentials.md) uses a Kubernetes Secret and a dedicated proxy route.
-- [Require signed workspace files](docs/signed-workspaces.md) walks through signing and verification.
+- [Configure policies](docs/policies.md) covers profile validation and resource limits.
+- [HTTPS endpoint filtering](docs/https-endpoint-filtering.md) covers host, method, and path rules.
+- [Tool Sandboxing](docs/tool-sandboxing.md) covers per-tool permissions and credential routes.
+- [Audit Evidence](docs/audit-evidence.md) covers retention and export.
+- [Attestation and Provenance](docs/attestation-and-provenance.md) covers signed workspace files.
 
 ## Development
 

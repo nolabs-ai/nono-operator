@@ -10,6 +10,38 @@ nav = [
   { Install = "install.md" },
   { "Submit and observe runs" = "runs.md" },
   { "Configure policies" = "policies.md" },
-  { "Tool credentials" = "tool-credentials.md" },
-  { "Signed workspace files" = "signed-workspaces.md" },
+  { "HTTPS endpoint filtering" = "https-endpoint-filtering.md" },
+  { "Tool Sandboxing" = [
+    "tool-sandboxing.md",
+    { "Tool credentials" = "tool-credentials.md" },
+  ] },
+  { "Audit Evidence" = "audit-evidence.md" },
+  { "Attestation and Provenance" = [
+    "attestation-and-provenance.md",
+    { "Signed workspace walkthrough" = "signed-workspaces.md" },
+  ] },
 ]
+
+[project.theme]
+font = false
+features = [
+  "content.code.copy",
+  "navigation.indexes",
+  "navigation.top",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+accent = "teal"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+accent = "cyan"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"

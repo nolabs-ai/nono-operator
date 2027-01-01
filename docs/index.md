@@ -1,11 +1,30 @@
 # nono Kubernetes Operator
 
-Run batch workloads on Kubernetes with nono. The operator watches a single namespace and creates one restricted Linux Job for each `NonoRun`.
+Run batch workloads on Kubernetes with nono. A platform administrator defines a `NonoPolicy`, a submitter creates a `NonoRun`, and the operator creates one restricted Linux Job in the workload namespace.
 
-A platform administrator defines a `NonoPolicy` with a digest-pinned image and sandbox profile. A submitter chooses a policy, supplies a command, and can select a policy-approved read-only workspace.
+[Install the operator](install.md){ .md-button .md-button--primary }
+[Submit a run](runs.md){ .md-button }
 
-- [Install the operator](install.md) on kind or in an existing cluster.
-- [Submit and observe runs](runs.md) and inspect their results.
-- [Configure policies](policies.md) for HTTPS, credentials, tools, and persistent audit. Runs are offline by default.
-- [Give one tool an API credential](tool-credentials.md) backed by a Kubernetes Secret.
-- [Require signed workspace files](signed-workspaces.md) for inputs such as `AGENTS.md`.
+## Explore the controls
+
+<div class="grid cards" markdown>
+
+-   **[HTTPS endpoint filtering](https-endpoint-filtering.md)**
+
+    Allow outbound HTTPS by host, HTTP method, and path.
+
+-   **[Tool Sandboxing](tool-sandboxing.md)**
+
+    Give a named command its own filesystem permissions and optional credential route.
+
+-   **[Audit Evidence](audit-evidence.md)**
+
+    Retain session records and export them after Jobs are deleted.
+
+-   **[Attestation and Provenance](attestation-and-provenance.md)**
+
+    Verify signed instructions, skills, and configuration in a workspace.
+
+</div>
+
+See [Configure policies](policies.md) for shared settings, including image selection, profile validation, and resource limits.

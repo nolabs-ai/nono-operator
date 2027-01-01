@@ -6,7 +6,7 @@ The main process can invoke the tool and consume what it returns. Choose a narro
 
 ## Before you start
 
-Install the operator in `nono-runs`, enable HTTPS egress, and configure the chart's destination CIDRs and cluster DNS selectors. The documented NetworkPolicy permits the upstream connection from the Pod, and the tool proxy enforces HTTP method and path rules. See [HTTPS endpoint filtering](policies.md#https-endpoint-filtering).
+Install the operator in `nono-runs`, enable HTTPS egress, and configure the chart's destination CIDRs and cluster DNS selectors. The documented NetworkPolicy permits the upstream connection from the Pod, and the tool proxy enforces HTTP method and path rules. See [HTTPS endpoint filtering](https-endpoint-filtering.md).
 
 ## Create the Kubernetes Secret
 
