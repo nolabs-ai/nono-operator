@@ -55,6 +55,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     env:
       CHART_REGISTRY: oci://ghcr.io/nolabs-ai/charts
       IMAGE_REPOSITORY: ghcr.io/nolabs-ai/nono-operator
@@ -86,6 +87,17 @@ jobs:
             --tag "$IMAGE_REPOSITORY:$RELEASE_VERSION" --push .
           digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$RUNNER_TEMP/nono-image.json")"
           echo "ref=$IMAGE_REPOSITORY@$digest" >> "$GITHUB_OUTPUT"
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign and verify the operator image
+        env:
+          OPERATOR_IMAGE: ${{ steps.image.outputs.ref }}
+        run: |
+          cosign sign --yes "$OPERATOR_IMAGE"
+          cosign verify \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$OPERATOR_IMAGE"
       - name: Package and publish Helm chart
         env:
           OPERATOR_IMAGE: ${{ steps.image.outputs.ref }}
@@ -97,7 +109,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OPERATOR_IMAGE: ${{ steps.image.outputs.ref }}
         run: |
-          printf 'Operator image: `%s`\n\nOCI Helm chart: `%s/nono-operator` (version `%s`).\n\nSee the [install guide](https://nolabs-ai.github.io/nono-operator/install/).\n' \
+          printf 'Operator image: `%s`\n\nOCI Helm chart: `%s/nono-operator` (version `%s`).\n\nSee how to [verify the image signature](https://nolabs-ai.github.io/nono-operator/releasing/#verify-the-operator-image-signature) and [install the operator](https://nolabs-ai.github.io/nono-operator/install/).\n' \
             "$OPERATOR_IMAGE" "$CHART_REGISTRY" "$RELEASE_VERSION" > "$RUNNER_TEMP/nono-release.md"
           gh release create "$GITHUB_REF_NAME" "dist/nono-operator-$RELEASE_VERSION.tgz" \
             --verify-tag --prerelease --title "nono-operator $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/nono-release.md"

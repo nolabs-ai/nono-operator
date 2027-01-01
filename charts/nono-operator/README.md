@@ -13,7 +13,7 @@ helm install nono-operator oci://ghcr.io/nolabs-ai/charts/nono-operator \
   --namespace nono-runs --version 0.5.0 --wait
 ```
 
-The packaged chart pins the released operator image by digest. To try your first run, follow the [install guide and smoke example](https://nolabs-ai.github.io/nono-operator/install/).
+The packaged chart pins the Cosign-signed release image by digest. See how to [verify the image signature](https://nolabs-ai.github.io/nono-operator/releasing/#verify-the-operator-image-signature), then try the [install guide and smoke example](https://nolabs-ai.github.io/nono-operator/install/).
 
 | Helm setting | What it controls |
 | --- | --- |
