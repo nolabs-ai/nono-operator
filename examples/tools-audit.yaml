@@ -1,0 +1,36 @@
+apiVersion: nono.sh/v1alpha1
+kind: NonoPolicy
+metadata:
+  name: inspect-files
+spec:
+  image: ghcr.io/nolabs-ai/nono:0.84.0@sha256:a9597cbe13e04655a07cc139dd05bb8872c8664f35979d737212caf883f38c98
+  profile: '{"filesystem":{"allow":["/work"]}}'
+  audit: true
+  tools:
+    - name: cat
+      executable: /usr/bin/cat
+      read: [/work/input]
+---
+apiVersion: nono.sh/v1alpha1
+kind: NonoRun
+metadata:
+  name: inspect-files
+spec:
+  policyRef: inspect-files
+  command:
+    - /bin/sh
+    - -ec
+    - |
+      mkdir -p /work/input /work/private
+      printf 'allowed\n' > /work/input/public.txt
+      printf 'private\n' > /work/private/private.txt
+      test "$(cat /work/input/public.txt)" = allowed
+      if cat /work/private/private.txt || /usr/bin/cat /work/private/private.txt; then
+        echo 'Unexpected access outside the tool sandbox' >&2
+        exit 1
+      fi
+      if ls /var/lib/nono-audit/nono/audit >/dev/null 2>&1; then
+        echo 'Unexpected access to audit records' >&2
+        exit 1
+      fi
+      echo 'PASS: tool filesystem policy enforced'

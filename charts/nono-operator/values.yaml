@@ -1,0 +1,13 @@
+operatorImage: nono-operator:dev
+imagePullPolicy: IfNotPresent
+# -1 keeps Jobs until their NonoRun is deleted. Set e.g. 86400 for one day.
+jobTTLSecondsAfterFinished: -1
+auditClaim: ""
+runtimeImage: ghcr.io/nolabs-ai/nono:0.84.0@sha256:a9597cbe13e04655a07cc139dd05bb8872c8664f35979d737212caf883f38c98
+httpsEgress:
+  enabled: false
+  # Destination CIDRs for upstream TCP/443 (in addition to the L7 allowlist).
+  cidrs: []
+  dnsNamespace: kube-system
+  dnsPodLabels:
+    k8s-app: kube-dns

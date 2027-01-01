@@ -1,0 +1,36 @@
+apiVersion: nono.sh/v1alpha1
+kind: NonoPolicy
+metadata:
+  name: smoke
+spec:
+  image: ghcr.io/nolabs-ai/nono:0.84.0@sha256:a9597cbe13e04655a07cc139dd05bb8872c8664f35979d737212caf883f38c98
+  profile: |
+    {
+      "meta": {"name": "kubernetes-smoke", "version": "1.0.0"},
+      "filesystem": {"allow": ["/work"]}
+    }
+---
+apiVersion: nono.sh/v1alpha1
+kind: NonoRun
+metadata:
+  name: smoke
+spec:
+  policyRef: smoke
+  command:
+    - /bin/bash
+    - -ec
+    - |
+      printf '%s\n' allowed > /work/inside
+      if (printf '%s\n' denied > /home/agent/outside); then
+        echo 'unexpected write outside /work'
+        exit 1
+      fi
+      if error=$(LC_ALL=C /bin/bash -c 'exec 3<>/dev/tcp/127.0.0.1/1' 2>&1); then
+        echo 'unexpected successful network connection'
+        exit 1
+      fi
+      case "$error" in
+        *"Operation not permitted"*) ;;
+        *) printf 'expected nono to deny socket creation, got: %s\n' "$error"; exit 1 ;;
+      esac
+      echo 'PASS: nono enforced filesystem and network restrictions'

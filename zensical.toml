@@ -1,0 +1,14 @@
+[project]
+site_name = "nono Kubernetes Operator"
+site_description = "Run batch workloads on Kubernetes with nono"
+site_url = "https://nolabs-ai.github.io/nono-operator/"
+repo_url = "https://github.com/nolabs-ai/nono-operator"
+docs_dir = "docs"
+site_dir = "site"
+nav = [
+  { Home = "index.md" },
+  { Install = "install.md" },
+  { "Submit and observe runs" = "runs.md" },
+  { "Configure policies" = "policies.md" },
+  { "Signed workspace files" = "signed-workspaces.md" },
+]

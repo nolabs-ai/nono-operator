@@ -1,0 +1,85 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: nonoruns.nono.sh
+spec:
+  group: nono.sh
+  names:
+    kind: NonoRun
+    plural: nonoruns
+    singular: nonorun
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - {name: Policy, type: string, jsonPath: .spec.policyRef}
+        - {name: Phase, type: string, jsonPath: .status.phase}
+        - {name: Job, type: string, jsonPath: .status.jobName}
+        - {name: Age, type: date, jsonPath: .metadata.creationTimestamp}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [policyRef, command]
+              x-kubernetes-validations:
+                - rule: self == oldSelf
+                  message: Create a new NonoRun to change the policy reference, command or workspace.
+              properties:
+                workspace:
+                  type: object
+                  required: [persistentVolumeClaim]
+                  properties:
+                    persistentVolumeClaim:
+                      description: Same-namespace claim approved by the policy, mounted read-only at /workspace.
+                      type: string
+                      minLength: 1
+                      maxLength: 253
+                      pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$'
+                policyRef:
+                  type: string
+                  minLength: 1
+                  maxLength: 253
+                  pattern: '^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$'
+                command:
+                  description: Program and arguments as an argv array.
+                  type: array
+                  minItems: 1
+                  maxItems: 64
+                  items:
+                    type: string
+                    maxLength: 4096
+                  x-kubernetes-validations:
+                    - rule: size(self[0]) > 0
+                      message: The executable must be nonempty.
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                jobName:
+                  type: string
+                jobUID:
+                  type: string
+                policyRevision:
+                  type: string
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status, lastTransitionTime, reason, message]
+                    properties:
+                      type: {type: string}
+                      status: {type: string, enum: ["True", "False", "Unknown"]}
+                      observedGeneration: {type: integer, format: int64}
+                      lastTransitionTime: {type: string, format: date-time}
+                      reason: {type: string}
+                      message: {type: string}

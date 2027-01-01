@@ -1,0 +1,29 @@
+# Requires a same-namespace PVC named repository containing a source checkout.
+apiVersion: nono.sh/v1alpha1
+kind: NonoPolicy
+metadata:
+  name: repository-review
+spec:
+  image: ghcr.io/nolabs-ai/nono:0.84.0@sha256:a9597cbe13e04655a07cc139dd05bb8872c8664f35979d737212caf883f38c98
+  allowedWorkspaceClaims: [repository]
+  limits: {cpu: "500m", memory: "256Mi"}
+  profile: |
+    {
+      "meta": {"name": "repository-review", "version": "1.0.0"},
+      "filesystem": {"read": ["/workspace"], "allow": ["/work"]}
+    }
+---
+apiVersion: nono.sh/v1alpha1
+kind: NonoRun
+metadata:
+  name: review-todos
+spec:
+  policyRef: repository-review
+  workspace:
+    persistentVolumeClaim: repository
+  command:
+    - /bin/bash
+    - -ec
+    - |
+      cd /workspace
+      grep -rnIE --exclude-dir=.git '(TODO|FIXME)' . || test "$?" = 1
