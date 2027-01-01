@@ -1,6 +1,24 @@
 apiVersion: v2
 name: nono-operator
-description: Run batch agents under nono in Kubernetes
+description: Run sandboxed batch agents on Kubernetes with nono
 type: application
 version: 0.5.0
 appVersion: "0.5.0"
+home: https://nolabs-ai.github.io/nono-operator/
+sources:
+  - https://github.com/nolabs-ai/nono-operator
+keywords:
+  - sandbox
+  - agents
+  - security
+  - operator
+annotations:
+  artifacthub.io/category: security
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/operator: "true"
+  artifacthub.io/prerelease: "true"
+  artifacthub.io/links: |
+    - name: documentation
+      url: https://nolabs-ai.github.io/nono-operator/
+    - name: support
+      url: https://github.com/nolabs-ai/nono-operator/issues

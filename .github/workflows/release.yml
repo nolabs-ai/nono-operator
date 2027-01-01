@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          chart_version="$(awk '$1 == "version:" { print $2 }' charts/nono-operator/Chart.yaml)"
+          app_version="$(awk '$1 == "appVersion:" { gsub(/"/, "", $2); print $2 }' charts/nono-operator/Chart.yaml)"
+          if [[ "$version" != "$chart_version" || "$version" != "$app_version" ]]; then
+            echo "The tag must match Chart.yaml version and appVersion" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go test -race ./...
+      - run: go vet ./...
+      - run: helm lint --strict charts/nono-operator
+      - name: Run kind integration tests
+        run: |
+          docker build -t nono-operator:dev .
+          kind create cluster --name nono-release --wait 120s
+          kind load docker-image nono-operator:dev --name nono-release
+          test/integration.sh kind-nono-release
+          test/trust.sh kind-nono-release
+
+  publish:
+    if: github.repository == 'nolabs-ai/nono-operator'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      CHART_REGISTRY: oci://ghcr.io/nolabs-ai/charts
+      IMAGE_REPOSITORY: ghcr.io/nolabs-ai/nono-operator
+      RELEASE_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check release has not already been published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --json tagName >/dev/null 2>&1; then
+            echo "GitHub release $GITHUB_REF_NAME already exists" >&2
+            exit 1
+          fi
+      - name: Authenticate to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          printf '%s' "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish multi-platform operator image
+        id: image
+        run: |
+          docker buildx create --use --driver docker-container
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.version=$RELEASE_VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --metadata-file "$RUNNER_TEMP/nono-image.json" \
+            --tag "$IMAGE_REPOSITORY:$RELEASE_VERSION" --push .
+          digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$RUNNER_TEMP/nono-image.json")"
+          echo "ref=$IMAGE_REPOSITORY@$digest" >> "$GITHUB_OUTPUT"
+      - name: Package and publish Helm chart
+        env:
+          OPERATOR_IMAGE: ${{ steps.image.outputs.ref }}
+        run: |
+          scripts/package-chart.sh "$OPERATOR_IMAGE" dist
+          helm push "dist/nono-operator-$RELEASE_VERSION.tgz" "$CHART_REGISTRY"
+      - name: Create GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPERATOR_IMAGE: ${{ steps.image.outputs.ref }}
+        run: |
+          printf 'Operator image: `%s`\n\nOCI Helm chart: `%s/nono-operator` (version `%s`).\n\nSee the [install guide](https://nolabs-ai.github.io/nono-operator/install/).\n' \
+            "$OPERATOR_IMAGE" "$CHART_REGISTRY" "$RELEASE_VERSION" > "$RUNNER_TEMP/nono-release.md"
+          gh release create "$GITHUB_REF_NAME" "dist/nono-operator-$RELEASE_VERSION.tgz" \
+            --verify-tag --prerelease --title "nono-operator $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/nono-release.md"

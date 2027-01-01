@@ -9,12 +9,18 @@ case "$context" in
 esac
 
 namespace=${NAMESPACE:-nono-operator-smoke}
+chart=${OPERATOR_CHART:-charts/nono-operator}
 kube=(kubectl --context "$context")
+settings=(--set "jobTTLSecondsAfterFinished=${JOB_TTL:--1}")
+if [[ -n ${CHART_VERSION:-} ]]; then
+  settings+=(--version "$CHART_VERSION")
+fi
+if [[ -n ${OPERATOR_IMAGE:-} ]]; then
+  settings+=(--set-string "operatorImage=$OPERATOR_IMAGE")
+fi
 "${kube[@]}" create namespace "$namespace"
 "${kube[@]}" label namespace "$namespace" pod-security.kubernetes.io/enforce=restricted
-helm install nono-operator charts/nono-operator --kube-context "$context" -n "$namespace" --wait --timeout 2m \
-  --set-string "operatorImage=${OPERATOR_IMAGE:-nono-operator:dev}" \
-  --set "jobTTLSecondsAfterFinished=${JOB_TTL:--1}"
+helm install nono-operator "$chart" --kube-context "$context" -n "$namespace" --wait --timeout 2m "${settings[@]}"
 "${kube[@]}" -n "$namespace" apply -f examples/smoke.yaml
 if ! "${kube[@]}" -n "$namespace" wait nonorun/smoke --for=condition=Succeeded --timeout=180s; then
   "${kube[@]}" -n "$namespace" describe nonorun/smoke

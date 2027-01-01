@@ -20,6 +20,7 @@ nav = [
     "attestation-and-provenance.md",
     { "Signed workspace walkthrough" = "signed-workspaces.md" },
   ] },
+  { "Publish the alpha" = "releasing.md" },
 ]
 
 [project.theme]

@@ -31,6 +31,8 @@ The smoke test creates a fresh namespace under Restricted Pod Security and runs 
 
 ## Development
 
+See [Publish the alpha](docs/releasing.md) for the release workflow, public install check, and Artifact Hub listing steps.
+
 ```sh
 go test ./...
 go vet ./...
