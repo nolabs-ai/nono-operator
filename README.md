@@ -1,5 +1,7 @@
 # nono Kubernetes Operator
 
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/nono-operator)](https://artifacthub.io/packages/search?repo=nono-operator)
+
 Run batch workloads on Kubernetes under [nono](https://github.com/nolabs-ai/nono). A platform administrator defines a `NonoPolicy` with an approved image and sandbox profile. A submitter creates an immutable `NonoRun` with the policy name, a command and an optional read-only workspace. The operator watches one namespace and creates one restricted Linux Job per run.
 
 Runs are offline by default. Policies can opt in to HTTPS endpoint filtering, proxy-injected credentials, per-tool permissions, persistent audit, and signed workspace files.

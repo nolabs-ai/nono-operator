@@ -39,4 +39,6 @@ kind delete cluster --name nono-public-smoke
 
 ## List the chart on Artifact Hub
 
-In the organization's Artifact Hub control panel, add a **Helm charts** repository with the full path `oci://ghcr.io/nolabs-ai/charts/nono-operator`. Check that the listing shows the chart version and its install instructions. If you want the verified publisher badge, use the repository ID assigned by Artifact Hub and publish the repository metadata at the chart path as described in the [OCI chart instructions](https://artifacthub.io/docs/topics/repositories/helm-charts/).
+The [Artifact Hub listing](https://artifacthub.io/packages/search?repo=nono-operator) tracks the Helm chart at `oci://ghcr.io/nolabs-ai/charts/nono-operator`. Artifact Hub indexes new chart versions automatically.
+
+The **Artifact Hub metadata** workflow publishes `artifacthub-repo.yml` to the chart's `artifacthub.io` OCI tag when the metadata or workflow changes on `main`. You can also run the workflow manually from **Actions**. Artifact Hub reads the repository ID from that tag to verify the publisher. Metadata updates work independently of chart releases. [Artifact Hub OCI chart instructions](https://artifacthub.io/docs/topics/repositories/helm-charts/#oci-support)
