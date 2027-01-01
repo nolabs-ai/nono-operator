@@ -15,6 +15,7 @@ printf '# Approved instructions\n' > "$fixture/AGENTS.md"
 docker run --rm --network none --user 0:0 -v "$fixture:/opt/nono" -w /opt/nono \
   --entrypoint /bin/sh "$image" -ec '
     nono trust keygen --keyref file:///opt/nono/trust-policy-key
+    chmod 0644 /opt/nono/trust-policy-key.pub
     nono trust init --include AGENTS.md --keyref file:///opt/nono/trust-policy-key
     nono trust sign-policy --keyref file:///opt/nono/trust-policy-key
     nono trust sign AGENTS.md --keyref file:///opt/nono/trust-policy-key

@@ -10,7 +10,7 @@ This chart is an alpha. Nodes need Landlock and a container runtime whose defaul
 kubectl create namespace nono-runs
 kubectl label namespace nono-runs pod-security.kubernetes.io/enforce=restricted
 helm install nono-operator oci://ghcr.io/nolabs-ai/charts/nono-operator \
-  --namespace nono-runs --version 0.5.0 --wait
+  --namespace nono-runs --version 0.5.1 --wait
 ```
 
 The packaged chart pins the Cosign-signed release image by digest. See how to [verify the image signature](https://nolabs-ai.github.io/nono-operator/releasing/#verify-the-operator-image-signature), then try the [install guide and smoke example](https://nolabs-ai.github.io/nono-operator/install/).

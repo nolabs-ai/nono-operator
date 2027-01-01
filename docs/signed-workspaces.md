@@ -61,6 +61,7 @@ docker run --rm --network none --user 0:0 \
   --entrypoint /bin/sh "$runtime_image" -ec '
     keyref=file:///opt/nono/trust-policy-key
     nono trust keygen --keyref "$keyref"
+    chmod 0644 /opt/nono/trust-policy-key.pub
     nono trust init --include AGENTS.md --keyref "$keyref"
     nono trust sign-policy --keyref "$keyref" trust-policy.json
     nono trust sign AGENTS.md --keyref "$keyref"

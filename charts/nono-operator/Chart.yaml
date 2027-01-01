@@ -2,8 +2,8 @@ apiVersion: v2
 name: nono-operator
 description: Run sandboxed batch agents on Kubernetes with nono
 type: application
-version: 0.5.0
-appVersion: "0.5.0"
+version: 0.5.1
+appVersion: "0.5.1"
 home: https://nolabs-ai.github.io/nono-operator/
 sources:
   - https://github.com/nolabs-ai/nono-operator

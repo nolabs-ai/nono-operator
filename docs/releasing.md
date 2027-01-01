@@ -14,7 +14,7 @@ The release workflow uses GitHub Actions OIDC to sign the image digest with Cosi
 
 ```sh
 set -o pipefail
-version=0.5.0
+version=0.5.1
 chart=oci://ghcr.io/nolabs-ai/charts/nono-operator
 image=$(helm show values "$chart" --version "$version" |
   awk '$1 == "operatorImage:" { gsub(/"/, "", $2); print $2 }')
@@ -33,7 +33,7 @@ For the first release, make both GHCR packages public in their package settings.
 ```sh
 kind create cluster --name nono-public-smoke
 OPERATOR_CHART=oci://ghcr.io/nolabs-ai/charts/nono-operator \
-  CHART_VERSION=0.5.0 test/smoke.sh kind-nono-public-smoke
+  CHART_VERSION=0.5.1 test/smoke.sh kind-nono-public-smoke
 kind delete cluster --name nono-public-smoke
 ```
 

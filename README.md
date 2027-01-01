@@ -1,6 +1,6 @@
 # nono Kubernetes Operator
 
-Run batch workloads on Kubernetes under [nono](https://github.com/nolabs-ai/nono). In chart 0.5.0, a platform administrator defines a `NonoPolicy` with an approved image and sandbox profile. A submitter creates an immutable `NonoRun` with the policy name, a command and an optional read-only workspace. The operator watches one namespace and creates one restricted Linux Job per run.
+Run batch workloads on Kubernetes under [nono](https://github.com/nolabs-ai/nono). A platform administrator defines a `NonoPolicy` with an approved image and sandbox profile. A submitter creates an immutable `NonoRun` with the policy name, a command and an optional read-only workspace. The operator watches one namespace and creates one restricted Linux Job per run.
 
 Runs are offline by default. Policies can opt in to HTTPS endpoint filtering, proxy-injected credentials, per-tool permissions, persistent audit, and signed workspace files.
 
