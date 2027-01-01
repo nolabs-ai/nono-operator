@@ -56,4 +56,4 @@ zensical serve
 zensical build --clean
 ```
 
-For GitHub Pages, select **GitHub Actions** as the source in **Settings → Pages**, then run the **Documentation** workflow on `main` to publish. The workflow builds the site when dispatched and deploys from `main`.
+For GitHub Pages, select **GitHub Actions** as the source in **Settings → Pages**. The **Documentation** workflow builds the site on pull requests that change the docs, README, or build configuration. Matching pushes to `main` also publish the site. You can still run the workflow manually from the **Actions** tab.
